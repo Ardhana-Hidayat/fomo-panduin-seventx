@@ -1,215 +1,107 @@
 # PanduIn — Panduan Dukungan Inklusif
 
-[![Quality Gate](https://img.shields.io/badge/Quality%20Gate-Passing-success)](docs/backlog.md)
-[![Next.js](https://img.shields.io/badge/Next.js-16.4.6-black)](https://nextjs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-Strict%205.x-blue)](https://www.typescriptlang.org)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-38bdf8)](https://tailwindcss.com)
-[![Database](https://img.shields.io/badge/Database-PGlite%20%2F%20PostgreSQL-336791)](https://orm.drizzle.team)
-![License](https://img.shields.io/badge/License-MIT-green)
+[Next.js](https://nextjs.org) · [TypeScript](https://www.typescriptlang.org) · [Tailwind CSS](https://tailwindcss.com) · [Drizzle ORM](https://orm.drizzle.team) · [Pengujian & Kualitas Sistem](#pengujian--kualitas-sistem)
 
-Platform web pendidikan inklusif adaptif yang dirancang khusus untuk siswa berkebutuhan khusus (tunarungu-wicara, tunanetra, *low vision*, dan tunagrahita) serta guru di Sekolah Luar Biasa (**SLBN Manisrejo Kota Madiun**). Dikembangkan oleh **Tim Fomo** untuk kompetisi nasional **SEVENT X (Kategori Software Development)**.
 
----
+**PanduIn (Panduan Dukungan Inklusif)** adalah aplikasi web responsif berbasis *Artificial Intelligence* (AI) yang membantu guru Sekolah Luar Biasa (SLB) maupun sekolah inklusif membuat kartu peraga digital dan cetak dalam format PDF serta latihan interaktif adaptif secara cepat dan intuitif.
 
-## Fitur Utama
+Dikembangkan oleh **Tim Fomo** (Politeknik Negeri Madiun) untuk kompetisi nasional **SEVENT X — Kategori *Software Development*** dengan tema *"Developing Sustainable Tech Solutions for Society"*, selaras dengan **SDG 4 (*Quality Education*)**.
 
-### 1. Empat Saluran Belajar Multimodal (*Four Modality Channels*)
-Setiap kartu peraga pembelajaran dapat disajikan melalui 4 saluran yang dapat diaktifkan/dinonaktifkan secara fleksibel sesuai kebutuhan individual siswa:
-- **Teks**: Tipografi ramah disleksia (*Atkinson Hyperlegible Next* & *Lexend*), ukuran huruf adaptif, dan kata kunci berpenanda.
-- **Audio Konsisten**: Audio pelafalan kalimat tersintesis di server (WAV 24kHz) atau rekaman suara guru langsung, tersinkronisasi dengan efek sorotan kata (*karaoke wipe* `--progres`).
-- **Bahasa Isyarat**: Ejaan jari terverifikasi untuk sistem **SIBI** dan **BISINDO** tanpa gambar buatan AI. Dilengkapi pita huruf interaktif (*letter ribbon*).
-- **Piktogram Konkret**: Piktogram simbol standar **ARASAAC** (*Creative Commons CC BY-NC-SA 4.0*) dengan *caching* lokal dan *fallback* otomatis tanpa internet.
-
-### 2. Ruang Kerja Guru (*Teacher Workspace*)
-- **Wizard Pembuatan Materi Otomatis**: Buat draf materi dari topik, teks panjang, berkas PDF buku ajar, atau foto dokumen buku. Ditenagai Google Gemini API dengan *fallback* kurikulum deterministik saat offline.
-- **Editor & Gerbang Persetujuan Ketat (*Approval Gate*)**: Guru memiliki kendali penuh menyunting kartu, memilih media piktogram/foto, merekam audio mikrofon, dan wajib menyetujui (*approve*) sebelum materi terbit ke siswa.
-- **Mode Presentasi Kelas & Smart TV (`/guru/materi/[id]/presentasi` & `/tv/[kode]`)**: Tampilan layar penuh dengan tipografi raksasa (`--t-tv`), kontrol ramah remote TV (tombol angka 1–4, spasi, panah), dan kuis bersama di depan kelas.
-- **Ekspor Kartu Fisik Siap Cetak (`/guru/materi/[id]/cetak`)**: Lembar cetak format A4 dengan tata letak kisi 2x2, panduan garis potong putus-putus (*dashed line*), kontras tinggi, dan QR code akses mandiri.
-- **Manajemen Kelas & Buku Nilai**: Kode gabung 6-digit instan, pengelolaan profil kebutuhan khusus siswa, rekap skor, akurasi percobaan pertama (*first-try accuracy*), dan waktu pengerjaan.
-
-### 3. Jembatan Komunikasi Cepat (*Quick Instructions*) (`/guru/instruksi-cepat`)
-- Mengubah instruksi verbal atau ketikan guru menjadi 1–4 langkah visual konkret dengan ejaan isyarat dan piktogram untuk diproyeksikan langsung di layar Smart TV kelas.
-
-### 4. Rekap Hasil Belajar & Rekomendasi Pedagogis (`/guru/materi/[id]/hasil`)
-- Mengevaluasi pola belajar siswa berdasarkan aturan pedagogis teruji (R1–R4, R7):
-  - **R1 (Pengulangan Konsep)**: Deteksi kesulitan berulang pada kartu tertentu untuk pendampingan benda konkret.
-  - **R2 (Ketergantungan Petunjuk / Akselerasi)**: Rekomendasi penyesuaian jumlah opsi pilihan (2, 3, atau 4).
-  - **R3 (Pola Tebak / Kontras Font)**: Deteksi jawaban cepat berturut-turut atau kebutuhan kontras tinggi untuk siswa *low vision*.
-  - **R4 (Kanal Bahasa Isyarat)**: Rekomendasi pengaktifan kanal isyarat & teks bagi siswa tunarungu.
-  - **R7 (Peringatan Kartu Menantang)**: Analisis kartu paling menantang di tingkat kelas.
-- Setiap rekomendasi dilengkapi bukti nyata (*Dasar Data*) dan status tindak lanjut (*baru*, *dilakukan*, *diabaikan*).
-
-### 5. Akses Siswa Tanpa Hambatan (*Zero-Friction Student Access*) (`/masuk`)
-- Siswa masuk hanya dengan memasukkan **Kode Kelas 6-Digit** dan nama panggilan tanpa perlu mengingat kata sandi atau email.
-- Pemutar kartu peraga interaktif dengan navigasi sentuh minimal 48px dan umpan balik hangat non-punitif (tanpa *timer* hitung mundur pemicu stres).
-
-### 6. Aksesibilitas Teruji (Kepatuhan WCAG AAA)
-- **3 Tema Visual**: Terang (*Warm Off-White*), Gelap (*Deep Slate*), dan Kuning-Hitam (*High Contrast* 18:1).
-- **Fokus Ganda (*Dual Focus Ring*)**: Indikator fokus keyboard kontras tinggi putih-hitam yang jelas di semua peramban.
-- **Anti-Slop & Anti-Distraksi**: Bebas gradien neon, bebas animasi berlebihan, bebas emoji liar, dan semantik HTML penuh (`<main id="main-content">`, `<nav>`, `<aside aria-live="polite">`).
+- **Aplikasi Produksi (Live Demo):** [https://panduin.vercel.app](https://panduin.vercel.app)
 
 ---
 
-## Tumpukan Teknologi (*Tech Stack*)
+## Latar Belakang & Solusi
 
-| Komponen | Teknologi | Keterangan |
+Berdasarkan **Statistik Sekolah Luar Biasa Tahun Ajaran 2024/2025** (Pusdatin, 2025), terdapat **162.806 peserta didik SLB** di Indonesia yang didominasi siswa tunagrahita (**52,76%**) dan tunarungu (**16,10%**) atau **68,86% secara kumulatif**. Kelompok ini membutuhkan pembelajaran yang visual, konkret, bertahap, dan mudah diulang.
+
+Melalui observasi dan wawancara pada **17 November 2026 di SLBN Manisrejo Kota Madiun** (15 tenaga pengajar; rombel gabungan antartingkat berisi 15–16 siswa dengan mayoritas tunagrahita, tunarungu, dan tunawicara), teridentifikasi empat kendala utama:
+1. Ketergantungan pada pembuatan alat peraga fisik secara manual (menggunting dan melaminasi satu per satu).
+2. Pemanfaatan laptop dan *Smart TV* sekolah masih bersifat pasif dalam kelompok besar.
+3. Hambatan komunikasi instruksi verbal yang terlalu cepat bagi siswa tunarungu-wicara dan tunagrahita.
+4. Belum terhubungnya materi kelas agar dapat diulang siswa bersama orang tua di rumah tanpa *login* yang rumit.
+
+**PanduIn** hadir dengan pendekatan ***Human-in-the-Loop AI*** dan **hibrida digital–fisik**: guru memasukkan topik atau memotret halaman buku ajar, AI menyusun draf kartu peraga yang wajib ditinjau dan disetujui guru sebelum diterbitkan, lalu materi dapat ditayangkan di *Smart TV*, diekspor ke PDF siap cetak, maupun diakses siswa tanpa akun melalui *QR Code*.
+
+---
+
+## Ruang Lingkup MVP (14 Fitur Fungsional Inti)
+
+### 1. Sisi Guru (10 Fitur)
+1. Autentikasi akun guru dan isolasi data per materi.
+2. Pembuatan draf materi otomatis dari topik teks atau foto/berkas buku ajar berbasis Gemini *Multimodal AI* (dengan *pipeline* terstruktur, *caching*, dan **Mode Cadangan** lokal).
+3. Pengaturan visual kartu peraga terpadu: foto mandiri guru, pustaka **piktogram ARASAAC** lokal, dan peragaan ejaan isyarat tangan statis (**SIBI**).
+4. Perekaman audio suara guru atau *Text-to-Speech* (TTS) *server-side* deterministik dengan format audio konsisten lintas perangkat.
+5. Mekanisme peninjauan dan persetujuan (*approval*) guru sebelum materi berstatus *published*.
+6. Mode Presentasi Layar Penuh yang dioptimalkan untuk *Smart TV* kelas.
+7. Modul **Jembatan Instruksi Cepat (*Quick Visual Translator*)** untuk memecah instruksi lisan kelas menjadi kartu aksi visual.
+8. Pembuatan latihan adaptif (pilihan ganda, mencocokkan, dan menyusun urutan) tanpa *timer* yang memicu tekanan.
+9. Berbagi materi instan via *QR Code* dan tautan unik materi, serta ekspor **PDF kartu fisik siap gunting** (format A4).
+10. Rekap kemajuan belajar siswa dan sistem rekomendasi tindakan pedagogis otomatis (**Aturan R1–R7**).
+
+### 2. Sisi Siswa & Orang Tua (4 Fitur)
+1. Masuk tanpa akun via pemindaian *QR Code* atau kode materi 6 digit sederhana.
+2. Ruang belajar mandiri interaktif (kartu satu per satu: gambar/piktogram, teks jelas, audio sinkron, dan ejaan isyarat tangan).
+3. Pengerjaan latihan adaptif dengan umpan balik visual dan audio positif secara instan.
+4. Pengaturan preferensi aksesibilitas individual melalui modal **Tampilan (AA)** (kecepatan audio, tempo isyarat, kontras tinggi, dan ukuran teks).
+
+---
+
+## Aspek Keberlanjutan & Tumpukan Teknologi
+
+- **Keberlanjutan (*Sustainability*):** Menggunakan **PGlite** (basis data lokal berbasis WebAssembly) dan pustaka **piktogram ARASAAC** lokal untuk mengurangi ketergantungan pada internet berkecepatan tinggi, **akses tanpa akun** yang memudahkan guru senior maupun orang tua, pemanfaatan *Smart TV* dan laptop sekolah yang sudah tersedia tanpa biaya perangkat keras tambahan, serta pengurangan penggunaan kertas dan plastik laminasi.
+
+| Lapisan | Teknologi | Peran Utama |
 | :--- | :--- | :--- |
-| **Framework** | **Next.js 16.4.6** | App Router, Server Actions, Cache Components, Turbopack |
-| **Bahasa** | **TypeScript 5.x** | *Strict mode*, 0 `any`, arsitektur fungsional `Result<T, AppError>` |
-| **Gaya & Token** | **Tailwind CSS v4** | CSS variables semantik, utilitas *fluid typography* & *high-contrast* |
-| **Basis Data** | **Drizzle ORM** | Skema tipe aman, migrasi terkelola otomatis |
-| **Driver DB Lokal** | **@electric-sql/pglite** | PostgreSQL WASM *embedded* (jalan lokal tanpa Docker/cloud) |
-| **Driver DB Produksi** | **PostgreSQL / Supabase** | Sakelar 1-baris via env `DATA_DRIVER=postgres` |
-| **Penyimpanan Media** | **StorageProvider** | Driver lokal `.data/uploads/` dan driver Supabase Storage |
-| **Manipulasi Citra** | **Sharp** | Sanitasi EXIF, *resize* rasio 4:3 max 1200x900, konversi WebP |
-| **AI & LLM** | **Google Gemini API** | Model `gemini-2.5-flash` dengan *fallback* kurikulum offline |
-| **Pustaka Simbol** | **ARASAAC API** | Piktogram simbol lisensi CC BY-NC-SA 4.0 |
-| **Ikonografi** | **Phosphor Icons** | `@phosphor-icons/react` berbobot tebal ramah sensori |
+| ***Frontend* & UI** | Next.js 16 (App Router), TypeScript, Tailwind CSS v4, Phosphor Icons | Antarmuka responsif WCAG AA, mode *Smart TV*, *print layout* A4, dan *QR Code* |
+| ***Backend* & Basis Data** | Drizzle ORM, PostgreSQL (Supabase), PGlite (WASM) | Penyimpanan *cloud* di Vercel serta mode basis data lokal satu mesin |
+| ***Pipeline* AI & Media** | Google Gemini API (`gemini-3.5-flash-lite` & `gemini-3.8-flash`), Sharp, `unpdf` | Ekstraksi buku, generasi terstruktur dengan *failover*, sanitasi EXIF, WebP 4:3, & *cache* audio WAV |
+| **Aksesibilitas & Aset** | ARASAAC (lokal), Katalog SIBI, *Atkinson Hyperlegible* & *Lexend* | Dukungan AAC dan ejaan isyarat tangan yang ringan lintas perangkat |
 
 ---
 
-## Panduan Memulai Cepat (*Local Quickstart*)
+## Menjalankan Secara Lokal (*Quickstart*)
 
-Aplikasi ini dirancang dengan prinsip **Zero-Cloud Dependency**: dapat dijalankan 100% secara lokal untuk evaluasi juri tanpa memerlukan akun cloud, kartu kredit, atau instalasi PostgreSQL eksternal.
+PanduIn mendukung dua mode *deployment* dari satu basis kode: mode *cloud* (PostgreSQL/Supabase pada Vercel) dan mode lokal satu mesin (**PGlite** *embedded* + penyimpanan lokal + mode demo) tanpa memerlukan akun *cloud* atau instalasi PostgreSQL eksternal.
 
-### 1. Prasyarat
-- Node.js versi 20.x atau 22.x LTS (uji verifikasi menggunakan Node.js v22/v24).
-- NPM versi 10.x+.
-
-### 2. Pemasangan Dependensi
 ```bash
+# 1. Pasang dependensi (Prasyarat: Node.js 20.x/22.x LTS)
 npm install
-```
 
-### 3. Pengaturan Lingkungan
-Salin berkas konfigurasi contoh:
-```bash
+# 2. Salin konfigurasi contoh (bawaan sudah siap untuk mode lokal)
 cp .env.example .env.local
-```
-*Catatan: Nilai bawaan di `.env.example` sudah siap pakai untuk mode lokal (`DATA_DRIVER=local`, `STORAGE_DRIVER=local`, `AUTH_MODE=demo`). API key Gemini bersifat opsional karena sistem memiliki fallback offline cerdas.*
 
-### 4. Inisialisasi & Seed Basis Data Lokal
-Jalankan migrasi Drizzle dan buat data demo lengkap (guru demo, kelas demo, siswa, materi contoh, dan hasil latihan):
-```bash
+# 3. Inisialisasi skema & data demo (guru, kelas, materi, dan hasil latihan)
 npm run db:reset
-```
 
-### 5. Jalankan Server Pengembangan
-```bash
+# 4. Jalankan server pengembangan di http://localhost:3000
 npm run dev
 ```
-Buka peramban pada alamat [http://localhost:3000](http://localhost:3000).
 
----
+*Catatan: API key Google Gemini pada `.env.local` bersifat opsional karena sistem dilengkapi **Mode Cadangan** lokal untuk penyusunan draf materi.*
 
-## Akses Akun & Skenario Demo
-
-| Peran | URL Masuk | Cara Akses / Kredensial |
+| Peran / Fitur | Rute | Akses Demo |
 | :--- | :--- | :--- |
-| **Guru Demo** | `/guru/masuk` | Klik tombol **"Masuk sebagai Guru Demo"** (langsung masuk ke dashboard `/guru`) |
-| **Siswa Demo** | `/masuk` | Masukkan Kode Kelas: **`123456`**, Nama Siswa: **`Budi`** (atau `Sari`, `Dina`, `Raka`) |
-| **Mode Smart TV** | `/tv/123456` | Tampilan layar besar kelas untuk materi cuci tangan |
+| **Guru Demo** | `/guru/masuk` | Klik tombol **"Masuk sebagai Guru Demo"** |
+| **Siswa Demo** | `/masuk` | Kode Kelas: **`123456`**, Nama: **`Budi`** |
+| **Mode *Smart TV*** | `/tv/123456` | Tampilan presentasi layar penuh kelas |
 | **Instruksi Cepat** | `/guru/instruksi-cepat` | Jembatan instruksi visual kelas untuk guru |
-| **Pustaka Isyarat** | `/guru/pengaturan/isyarat` | Verifikasi kamus abjad SIBI dan BISINDO |
-| **Halaman Kredit** | `/kredit` | Atribusi lisensi ARASAAC, font, dan kamus isyarat |
 
 ---
 
-## Beralih ke Supabase (Mode Produksi)
+## Pengujian & Kualitas Sistem
 
-Untuk menyambungkan aplikasi ke infrastruktur Supabase di server produksi:
-
-1. Buat proyek baru di [Supabase Dashboard](https://supabase.com).
-2. Salin URL Pooler PostgreSQL dari menu **Settings > Database**.
-3. Perbarui variabel lingkungan di `.env.local`:
-   ```env
-   DATA_DRIVER=postgres
-   DATABASE_URL=postgresql://postgres.[project-ref]:[password]@aws-0-[region].pooler.supabase.com:6543/postgres?pgbouncer=true
-   STORAGE_DRIVER=supabase
-   NEXT_PUBLIC_SUPABASE_URL=https://[project-ref].supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOi...
-   SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOi...
-   AUTH_MODE=google
-   ```
-4. Jalankan migrasi dan seeding ke database Supabase:
-   ```bash
-   npm run db:migrate
-   npm run db:seed
-   ```
-5. Lihat panduan lengkap di [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) dan [docs/PRODUCTION-DEPLOYMENT.md](docs/PRODUCTION-DEPLOYMENT.md).
+- **Pengujian Otomatis (308 *Unit Tests*):** Validasi skema data, isolasi data guru, *pipeline* AI, *caching*, *fallback* PGlite, dan aturan R1–R7 melalui Vitest (`npm run test` dan `npm run check`).
+- **Audit Google Lighthouse (v13.6.0):** Skor **Accessibility 90–100** dan **SEO 100** pada halaman inti (Beranda, Ruang Belajar Siswa, *Dashboard* Guru, dan Mode Presentasi *Smart TV*).
 
 ---
 
-## Gerbang Kualitas & Pengujian (*Quality Gates*)
+## Tim Pengembang & Lisensi
 
-Setiap baris kode diuji melalui rangkaian uji otomatis sebelum disetujui:
+**Tim Fomo — D4 Teknologi Rekayasa Perangkat Lunak, Politeknik Negeri Madiun (2026)**
+- Ardhana Syah Hidayat (244311037)
+- Irham Najib Azimul Qowi (244311045)
+- Alivia Rizka Wardani (244311035)
+- Heksa Abdillah Al Ghofar (264311044)
 
-```bash
-# Jalankan seluruh rangkaian gerbang mutu (lint, typecheck, deps, unused, unit test)
-npm run check
-
-# Uji unit & integrasi lengkap (Vitest — 26 file, 139 tests)
-npm run test
-
-# Pengecekan arsitektur & impor lintas modul (Dependency Cruiser)
-npm run deps
-
-# Pengecekan kode mati & ekspor tak terpakai (Knip)
-npm run unused
-
-# Pengecekan keamanan berkas git (Git Guard)
-node scripts/git-guard.mjs tracked
-
-# Kompilasi build produksi (Turbopack)
-npm run build
-```
-
----
-
-## Struktur Direktori Proyek
-
-```text
-PanduIn/
-├── src/
-│   ├── app/                      # Rute Next.js 16 App Router (Guru, Siswa, TV, API)
-│   │   ├── api/                  # Route handler API (AI, media, TTS, signs, health)
-│   │   ├── bantuan/              # Halaman panduan & bantuan pengguna
-│   │   ├── guru/                 # Ruang kerja guru (materi, kelas, pengaturan, hasil)
-│   │   ├── kelas/                # Portal belajar & kuis siswa berbasis kode kelas
-│   │   ├── kredit/               # Halaman atribusi lisensi terbuka
-│   │   ├── m/                    # Tautan pendek berbagi materi (shareCode)
-│   │   ├── masuk/                # Gerbang masuk siswa & guru
-│   │   └── tv/                   # Mode layar penuh Smart TV kelas
-│   ├── features/                 # Modul fitur mandiri (vertical slices)
-│   │   ├── auth/                 # Autentikasi guru & sesi siswa
-│   │   ├── authoring/            # Editor materi, wizard AI, uploader gambar & audio
-│   │   ├── player/               # Pemutar kartu peraga & kartu isyarat
-│   │   ├── presentation/         # Komponen TV player layar penuh
-│   │   ├── print-cards/          # Tata letak cetak fisik A4
-│   │   ├── quick-instructions/   # Jembatan instruksi cepat visual
-│   │   ├── quiz/                 # Runner kuis adaptif & pencatatan attempt
-│   │   ├── signs/                # Pustaka & resolver isyarat SIBI/BISINDO
-│   │   ├── teacher-dashboard/    # Komponen ringkasan dashboard guru
-│   │   └── teacher-settings/     # Pengaturan preferensi guru & isyarat
-│   ├── server/                   # Server-only logic (DB, Repos, Services, Config)
-│   │   ├── config/               # Validasi env Zod (env.ts)
-│   │   ├── db/                   # Skema Drizzle (schema.ts), client, seed
-│   │   ├── repos/                # Akses data (lessons, classrooms, assets, recommendations)
-│   │   ├── security/             # Sesi, token, rate-limit
-│   │   └── services/             # AI (Gemini), media (Sharp), TTS, signs, storage
-│   └── shared/                   # Komponen UI dasar & utilitas bersama
-│       ├── lib/                  # Result pattern, sync engine
-│       └── ui/                   # Button, Card, Field, Chip, Modal (aksesibel)
-├── public/                       # Aset statis publik (signs, media, favicon)
-├── docs/                         # Dokumentasi arsitektur, ADR, deployment, backlog
-└── scripts/                      # Skrip git-guard, import isyarat, env check
-```
-
----
-
-## Lisensi & Atribusi
-
-- **Perangkat Lunak**: Berlisensi MIT © 2026 Tim Fomo.
-- **Piktogram**: [ARASAAC](https://arasaac.org) (Pemerintah Aragon, penulis Sergio Palao), berlisensi [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
-- **Bahasa Isyarat**: Rujukan resmi Kamus SIBI Kemendikbud dan Lembar Abjad BISINDO Kemendikdasmen.
-- **Tipografi**: *Atkinson Hyperlegible Next* (Braille Institute, OFL) & *Lexend* (Google Fonts, OFL).
+Dirilis di bawah lisensi **MIT**. Aset piktogram menggunakan [ARASAAC](https://arasaac.org) ([CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)) serta merujuk pada kamus resmi **SIBI** Kemendikbud.
