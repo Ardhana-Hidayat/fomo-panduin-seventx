@@ -10,6 +10,7 @@ import {
   KeyManager,
   AllGeminiKeysFailedError,
   classifyGeminiError,
+  getFallbackModel,
   probeGeminiModels,
   resolveCandidateKeys,
   verifyGeminiKey,
@@ -444,6 +445,48 @@ describe("key-manager (ordering, cooldown, classification, limits)", () => {
       model: "gemini-3.5-flash-lite",
       ok: true,
     });
+  });
+
+  it("supports bidirectional fallback between gemini-3.5-flash-lite and gemini-3.8-flash", async () => {
+    expect(getFallbackModel("gemini-3.5-flash-lite")).toBe("gemini-3.8-flash");
+    expect(getFallbackModel("gemini-3.8-flash")).toBe("gemini-3.5-flash-lite");
+
+    let nowMs = 1_000_000;
+    const sleeps: number[] = [];
+    const km = new KeyManager({
+      now: () => nowMs,
+      sleep: async (ms) => {
+        sleeps.push(ms);
+        nowMs += ms;
+      },
+      random: () => 0.5,
+    });
+
+    const seenModels: string[] = [];
+    const res = await km.execute({
+      systemKeysOverride: ["AIzaSysKeyLite503"],
+      primaryModel: "gemini-3.5-flash-lite",
+      run: async ({ model, attempt }) => {
+        seenModels.push(model);
+        if (attempt <= 4) {
+          throw Object.assign(
+            new Error("This model is currently experiencing high demand"),
+            { status: 503 }
+          );
+        }
+        return "recovered-on-3.8-flash";
+      },
+    });
+
+    expect(res.value).toBe("recovered-on-3.8-flash");
+    expect(seenModels).toEqual([
+      "gemini-3.5-flash-lite",
+      "gemini-3.5-flash-lite",
+      "gemini-3.5-flash-lite",
+      "gemini-3.5-flash-lite",
+      "gemini-3.8-flash",
+    ]);
+    expect(sleeps).toEqual([1500, 4000, 9000]);
   });
 
   it("verifies a single key via fake client without exposing raw key", async () => {

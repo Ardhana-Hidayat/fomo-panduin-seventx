@@ -329,14 +329,17 @@ export function resolveCandidateKeys(
 
 /**
  * Kebijakan model terverifikasi: hanya model yang pernah menjawab 200 OK
- * dengan key produksi yang boleh masuk rantai (`gemini-3.8-flash` -> `gemini-3.5-flash-lite`).
+ * dengan key produksi yang boleh masuk rantai (`gemini-3.5-flash-lite` <-> `gemini-3.8-flash`).
  * Dilarang menambahkan model berdasarkan asumsi ketersediaan.
  */
-function getFallbackModel(primaryModel: string): string | null {
-  if (primaryModel !== "gemini-3.5-flash-lite") {
+export function getFallbackModel(primaryModel: string): string | null {
+  if (primaryModel === "gemini-3.5-flash-lite") {
+    return "gemini-3.8-flash";
+  }
+  if (primaryModel === "gemini-3.8-flash") {
     return "gemini-3.5-flash-lite";
   }
-  return null;
+  return "gemini-3.5-flash-lite";
 }
 
 export function getModelChain(primaryModel = env.GEMINI_MODEL): string[] {
