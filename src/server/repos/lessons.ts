@@ -1028,4 +1028,101 @@ export async function updatePresentation(
   }
 }
 
+async function assertLessonOwnership(
+  teacherId: string,
+  lessonId: string
+): Promise<boolean> {
+  const owned = await db
+    .select({ id: lessons.id })
+    .from(lessons)
+    .where(and(eq(lessons.id, lessonId), eq(lessons.teacherId, teacherId)))
+    .limit(1);
+  return owned.length > 0;
+}
+
+export async function deleteCard(
+  teacherId: string,
+  lessonId: string,
+  cardId: string
+): Promise<Result<void>> {
+  try {
+    if (!(await assertLessonOwnership(teacherId, lessonId))) {
+      return err(makeAppError("FORBIDDEN", "Materi tidak ditemukan atau bukan milik Anda"));
+    }
+
+    const deleted = await db
+      .delete(lessonCards)
+      .where(and(eq(lessonCards.id, cardId), eq(lessonCards.lessonId, lessonId)))
+      .returning({ id: lessonCards.id });
+
+    if (deleted.length === 0) {
+      return err(makeAppError("NOT_FOUND", "Kartu tidak ditemukan untuk dihapus"));
+    }
+
+    const remaining = await db
+      .select({ id: lessonCards.id, position: lessonCards.position })
+      .from(lessonCards)
+      .where(eq(lessonCards.lessonId, lessonId))
+      .orderBy(asc(lessonCards.position), asc(lessonCards.createdAt));
+
+    for (let i = 0; i < remaining.length; i += 1) {
+      const row = remaining[i]!;
+      const expectedPosition = i + 1;
+      if (row.position !== expectedPosition) {
+        await db
+          .update(lessonCards)
+          .set({ position: expectedPosition })
+          .where(eq(lessonCards.id, row.id));
+      }
+    }
+
+    return ok(undefined);
+  } catch (error) {
+    return err(makeAppError("DB_ERROR", "Gagal menghapus kartu", error));
+  }
+}
+
+export async function deleteQuizQuestion(
+  teacherId: string,
+  lessonId: string,
+  questionId: string
+): Promise<Result<void>> {
+  try {
+    if (!(await assertLessonOwnership(teacherId, lessonId))) {
+      return err(makeAppError("FORBIDDEN", "Materi tidak ditemukan atau bukan milik Anda"));
+    }
+
+    const deleted = await db
+      .delete(quizQuestions)
+      .where(and(eq(quizQuestions.id, questionId), eq(quizQuestions.lessonId, lessonId)))
+      .returning({ id: quizQuestions.id });
+
+    if (deleted.length === 0) {
+      return err(makeAppError("NOT_FOUND", "Soal tidak ditemukan untuk dihapus"));
+    }
+
+    const remaining = await db
+      .select({ id: quizQuestions.id, position: quizQuestions.position })
+      .from(quizQuestions)
+      .where(eq(quizQuestions.lessonId, lessonId))
+      .orderBy(asc(quizQuestions.position), asc(quizQuestions.createdAt));
+
+    for (let i = 0; i < remaining.length; i += 1) {
+      const row = remaining[i]!;
+      const expectedPosition = i + 1;
+      if (row.position !== expectedPosition) {
+        await db
+          .update(quizQuestions)
+          .set({ position: expectedPosition })
+          .where(eq(quizQuestions.id, row.id));
+      }
+    }
+
+    return ok(undefined);
+  } catch (error) {
+    return err(makeAppError("DB_ERROR", "Gagal menghapus soal", error));
+  }
+}
+
+
 

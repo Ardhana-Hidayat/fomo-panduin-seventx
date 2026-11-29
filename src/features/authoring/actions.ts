@@ -12,6 +12,8 @@ import {
   updatePresentation,
   saveCard,
   saveQuizQuestion,
+  deleteCard,
+  deleteQuizQuestion,
   type CreateCardInput,
   type CreateQuestionInput,
   type UpdatePresentationPatch,
@@ -336,6 +338,42 @@ export async function saveQuizQuestionAction(
   revalidatePath(`/guru/materi/${lessonId}`);
   revalidatePath(`/guru/materi/${lessonId}/edit`);
   return ok({ id: res.data.id });
+}
+
+export async function deleteCardAction(
+  lessonId: string,
+  cardId: string
+): Promise<Result<void>> {
+  const teacherSession = await getCurrentTeacher();
+  if (!teacherSession) {
+    return err(makeAppError("UNAUTHORIZED", "Sesi guru tidak valid."));
+  }
+
+  const res = await deleteCard(teacherSession.teacher.id, lessonId, cardId);
+  if (!res.ok) return res;
+
+  revalidatePath(`/guru/materi/${lessonId}`);
+  revalidatePath(`/guru/materi/${lessonId}/edit`);
+  revalidatePath(`/guru/materi/${lessonId}/cetak`);
+  return ok(undefined);
+}
+
+export async function deleteQuizQuestionAction(
+  lessonId: string,
+  questionId: string
+): Promise<Result<void>> {
+  const teacherSession = await getCurrentTeacher();
+  if (!teacherSession) {
+    return err(makeAppError("UNAUTHORIZED", "Sesi guru tidak valid."));
+  }
+
+  const res = await deleteQuizQuestion(teacherSession.teacher.id, lessonId, questionId);
+  if (!res.ok) return res;
+
+  revalidatePath(`/guru/materi/${lessonId}`);
+  revalidatePath(`/guru/materi/${lessonId}/edit`);
+  revalidatePath(`/guru/materi/${lessonId}/cetak`);
+  return ok(undefined);
 }
 
 export async function deleteLessonAction(

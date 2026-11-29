@@ -27,6 +27,8 @@ import {
   listLessonsByTeacher,
   updateLesson,
   deleteLesson,
+  deleteCard,
+  deleteQuizQuestion,
   saveCard,
   saveQuizQuestion,
 } from "@/server/repos/lessons";
@@ -846,6 +848,61 @@ describe("Database Repositories & Data Layer (S0-03, S0-04, S0-07)", () => {
         text: "Disusupi",
       });
       expect(forbiddenCard.ok).toBe(false);
+
+      // Tambah kartu & soal tambahan lalu uji deleteCard & deleteQuizQuestion beserta perapian posisi
+      const secondCardRes = await saveCard(dbTeacher!.id, lessonRes.data.id, {
+        position: 2,
+        text: "Kartu kedua",
+      });
+      const thirdCardRes = await saveCard(dbTeacher!.id, lessonRes.data.id, {
+        position: 3,
+        text: "Kartu ketiga",
+      });
+      expect(secondCardRes.ok && thirdCardRes.ok).toBe(true);
+
+      const secondQRes = await saveQuizQuestion(dbTeacher!.id, lessonRes.data.id, {
+        position: 2,
+        type: "choice_word",
+        prompt: "Soal kedua?",
+        payload: {
+          options: [
+            { id: "opt-a", text: "Ya", correct: true },
+            { id: "opt-b", text: "Tidak", correct: false },
+          ],
+        },
+      });
+      expect(secondQRes.ok).toBe(true);
+
+      // Guru lain ditolak
+      const forbiddenDeleteCard = await deleteCard(
+        otherTeacherId,
+        lessonRes.data.id,
+        cardId
+      );
+      expect(forbiddenDeleteCard.ok).toBe(false);
+
+      // Hapus kartu posisi 1 -> sisa 2 kartu dengan posisi dirapikan menjadi 1 dan 2
+      const delCardRes = await deleteCard(dbTeacher!.id, lessonRes.data.id, cardId);
+      expect(delCardRes.ok).toBe(true);
+
+      // Hapus soal posisi 1 -> sisa 1 soal dengan posisi dirapikan menjadi 1
+      const delQRes = await deleteQuizQuestion(
+        dbTeacher!.id,
+        lessonRes.data.id,
+        questionId
+      );
+      expect(delQRes.ok).toBe(true);
+
+      const afterDelete = await getLessonWithContent(dbTeacher!.id, lessonRes.data.id);
+      expect(afterDelete.ok).toBe(true);
+      if (afterDelete.ok) {
+        expect(afterDelete.data.cards.map((c) => c.position)).toEqual([1, 2]);
+        expect(afterDelete.data.questions.map((q) => q.position)).toEqual([1]);
+      }
+
+      // Hapus id yang tidak ada -> NOT_FOUND
+      const missingCardRes = await deleteCard(dbTeacher!.id, lessonRes.data.id, cardId);
+      expect(missingCardRes.ok).toBe(false);
     });
 
     it("guru Google baru membuat draf, menerbitkan (Bagikan), dan membaca ulang setelah refresh", async () => {

@@ -18,6 +18,8 @@ import {
   sanitizeQuizPayloadVisualRule,
 } from "@/shared/lib/quiz/visual-rule";
 import {
+  deleteCardAction,
+  deleteQuizQuestionAction,
   saveCardAction,
   saveQuizQuestionAction,
   updateLessonAction,
@@ -726,7 +728,7 @@ export function LessonEditor({ lesson, shares }: LessonEditorProps) {
     setActiveCardIdx(targetIdx);
   }
 
-  function handleDeleteCard(idx: number) {
+  async function handleDeleteCard(idx: number) {
     if (cards.length <= 1) {
       setFeedback({
         type: "ulang",
@@ -735,31 +737,99 @@ export function LessonEditor({ lesson, shares }: LessonEditorProps) {
       return;
     }
     const deleted = cards[idx];
-    if (deleted) {
-      setLastDeletedCard({ card: deleted, index: idx });
-    }
+    if (!deleted) return;
+
+    setLastDeletedCard({ card: deleted, index: idx });
     setCards((prev) =>
       prev
         .filter((_, i) => i !== idx)
         .map((c, i) => ({ ...c, position: i + 1 }))
     );
     setActiveCardIdx((prev) => Math.max(0, Math.min(prev, cards.length - 2)));
+
+    if (!deleted.id.startsWith("card-new-")) {
+      try {
+        const res = await deleteCardAction(lesson.id, deleted.id);
+        if (!res.ok) {
+          throw new Error(res.error.message || "Gagal menghapus kartu di server.");
+        }
+        router.refresh();
+      } catch {
+        setCards((prev) => {
+          const next = [...prev];
+          next.splice(Math.min(idx, next.length), 0, deleted);
+          return next.map((c, i) => ({ ...c, position: i + 1 }));
+        });
+        setActiveCardIdx(idx);
+        setLastDeletedCard(null);
+        setFeedback({
+          type: "galat",
+          message: "Kartu gagal dihapus di server. Coba lagi.",
+        });
+        return;
+      }
+    }
+
     setHasUnsavedChanges(true);
-    setFeedback({ type: "info", message: "Kartu dihapus. Anda dapat memulihkannya dengan tombol Urungkan Hapus." });
+    setFeedback({
+      type: "info",
+      message: "Kartu dihapus. Anda dapat memulihkannya dengan tombol Urungkan Hapus.",
+    });
   }
 
-  function handleUndoDeleteCard() {
+  async function handleUndoDeleteCard() {
     if (!lastDeletedCard) return;
     const { card, index } = lastDeletedCard;
     const restoredIdx = Math.min(index, cards.length);
+    const restoredPosition = restoredIdx + 1;
     setCards((prev) => {
       const next = [...prev];
-      next.splice(Math.min(index, next.length), 0, card);
+      next.splice(restoredIdx, 0, card);
       return next.map((c, i) => ({ ...c, position: i + 1 }));
     });
     setActiveCardIdx(restoredIdx);
     setLastDeletedCard(null);
-    setHasUnsavedChanges(true);
+
+    if (!card.id.startsWith("card-new-")) {
+      try {
+        const res = await saveCardAction(lesson.id, {
+          position: restoredPosition,
+          text: card.text.trim() || "Kartu belajar",
+          keyTerms: card.keyTerms ?? [],
+          cardType:
+            (card.cardType as "vocabulary" | "instruction" | "step") ?? "instruction",
+          imageSource:
+            (card.imageSource as "upload" | "pictogram" | "ai" | "none") ?? "pictogram",
+          imageAlt: card.imageAlt ?? null,
+          imageAssetId: card.imageAssetId ?? null,
+          audioSource:
+            (card.audioSource as "tts" | "recording" | "none") ?? "none",
+          audioAssetId: card.audioAssetId ?? null,
+        });
+        if (!res.ok) {
+          setFeedback({
+            type: "galat",
+            message:
+              res.error.message ||
+              "Kartu dikembalikan di editor, tetapi gagal tersimpan ulang ke server.",
+          });
+          return;
+        }
+        setCards((prev) =>
+          prev.map((c, i) => (i === restoredIdx ? { ...c, id: res.data.id } : c))
+        );
+        router.refresh();
+      } catch {
+        setFeedback({
+          type: "galat",
+          message:
+            "Kartu dikembalikan di editor, tetapi gagal tersimpan ulang ke server.",
+        });
+        return;
+      }
+    }
+
+    setHasUnsavedChanges(false);
     setFeedback({ type: "benar", message: "Kartu berhasil dikembalikan." });
   }
 
@@ -1040,7 +1110,10 @@ export function LessonEditor({ lesson, shares }: LessonEditorProps) {
     });
   }
 
-  function handleDeleteQuestion(idx: number) {
+  async function handleDeleteQuestion(idx: number) {
+    const deleted = questions[idx];
+    if (!deleted) return;
+
     setQuestions((prev) =>
       prev
         .filter((_, i) => i !== idx)
@@ -1049,6 +1122,29 @@ export function LessonEditor({ lesson, shares }: LessonEditorProps) {
     setActiveQuestionIdx((prev) =>
       Math.max(0, Math.min(prev, questions.length - 2))
     );
+
+    if (!deleted.id.startsWith("q-new-")) {
+      try {
+        const res = await deleteQuizQuestionAction(lesson.id, deleted.id);
+        if (!res.ok) {
+          throw new Error(res.error.message || "Gagal menghapus soal di server.");
+        }
+        router.refresh();
+      } catch {
+        setQuestions((prev) => {
+          const next = [...prev];
+          next.splice(Math.min(idx, next.length), 0, deleted);
+          return next.map((q, i) => ({ ...q, position: i + 1 }));
+        });
+        setActiveQuestionIdx(idx);
+        setFeedback({
+          type: "galat",
+          message: "Soal gagal dihapus di server. Coba lagi.",
+        });
+        return;
+      }
+    }
+
     setHasUnsavedChanges(true);
     setFeedback({ type: "info", message: "Soal dihapus dari daftar latihan." });
   }
