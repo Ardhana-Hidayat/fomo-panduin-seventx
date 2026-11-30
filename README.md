@@ -80,9 +80,9 @@ npm run dev
 
 *Catatan: API key Google Gemini pada `.env.local` bersifat opsional karena sistem dilengkapi **Mode Cadangan** lokal untuk penyusunan draf materi.*
 
-| Peran / Fitur | Rute | Akses Demo |
+| Peran / Fitur | Rute | Akses |
 | :--- | :--- | :--- |
-| **Guru Demo** | `/guru/masuk` | Klik tombol **"Masuk sebagai Guru Demo"** |
+| **Guru Demo** | `/guru/masuk` | Masuk menggunakan akun Google |
 | **Siswa Demo** | `/masuk` | Kode Kelas: **`123456`**, Nama: **`Budi`** |
 | **Mode *Smart TV*** | `/tv/123456` | Tampilan presentasi layar penuh kelas |
 | **Instruksi Cepat** | `/guru/instruksi-cepat` | Jembatan instruksi visual kelas untuk guru |
